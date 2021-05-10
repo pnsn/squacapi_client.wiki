@@ -1,3 +1,5 @@
+squacapi_client is the python client used to read from/write to the squac database.
+
 ### Requirements
 
 Python 2.7 and 3.4+
@@ -29,7 +31,7 @@ try:
 except KeyError:
     sys.exit("Requires ENV vars SQUACAPI_USER, SQUACAPI_PASSWD")
 
-# Initiate the client (Note: v1.1 requires HOST, v2 does not)
+# Initiate the client.  Note: v1.1 requires HOST, v2 (not ready yet) does not.
 HOST = 'http:https://squacapi.pnsn.org'
 squac_client = get_client(USER, PASSWORD, HOST)
 
@@ -70,16 +72,51 @@ channels = squac_client.v1_0_nslc_channels_list()
 # Get dictionary of SCNL to channel_id, e.g. {'5473.HNE.NP.to': 7599, 'CFS.HNE.CI.01': 16189...
 channel_map = make_channel_map(channels)
 
-# Example: Using params to filter
-channels = squac_client.v1_0_nslc_channels_list(network='uw', station='alki,hood')
-print(channels)
-
-# Example: Using all param types to get all ?HZ channels
+# Example: Using params to filter and chan_search to get all ?NZ channels
 # all_params = ['network', 'channel', 'chan_search', 'station', 'location', 'startafter', 'startbefore', 'endafter', 'endbefore', 'lat_min', 'lat_max', 'lon_min', 'lon_max']
 import datetime
-T1 = datetime.datetime(2010, 1, 1, 1, 0, 0)
-channels = squac_client.v1_0_nslc_channels_list(network='uw',chan_search='.hz',startafter=T1,lat_min=48.0,lat_max=49.0)
-
+T1 = datetime.datetime(2021, 5, 5, 0, 0, 0)
+channels = squac_client.v1_0_nslc_channels_list(network='uw',station='alki,hood',chan_search='.nz',endafter=T1,lat_min=45.0,lat_max=48.0)
+print(channels)
+```
+```
+[{'class_name': 'channel',
+ 'code': 'enz',
+ 'created_at': datetime.datetime(2019, 10, 10, 20, 28, 7, 164189, tzinfo=tzutc()),
+ 'description': None,
+ 'elev': 1512.0,
+ 'endtime': datetime.datetime(2599, 12, 31, 23, 59, 59, tzinfo=tzutc()),
+ 'id': 1626,
+ 'lat': 45.322262,
+ 'loc': '--',
+ 'lon': -121.650932,
+ 'name': 'Mt Hood Meadows, OR CREST BB SMO',
+ 'network': 'uw',
+ 'sample_rate': 100.0,
+ 'starttime': datetime.datetime(2018, 9, 18, 0, 0, tzinfo=tzutc()),
+ 'station_code': 'hood',
+ 'station_name': '',
+ 'updated_at': datetime.datetime(2021, 5, 10, 10, 1, 25, 402039, tzinfo=tzutc()),
+ 'url': 'https://squacapi.pnsn.org/v1.0/nslc/channels/1626/',
+ 'user_id': '2'}, {'class_name': 'channel',
+ 'code': 'hnz',
+ 'created_at': datetime.datetime(2019, 10, 10, 20, 27, 52, 303509, tzinfo=tzutc()),
+ 'description': None,
+ 'elev': 1.0,
+ 'endtime': datetime.datetime(2599, 12, 31, 23, 59, 59, tzinfo=tzutc()),
+ 'id': 777,
+ 'lat': 47.5751,
+ 'loc': '--',
+ 'lon': -122.4176,
+ 'name': 'Alki Wastewater Plant, Seattle, WA, USA',
+ 'network': 'uw',
+ 'sample_rate': 200.0,
+ 'starttime': datetime.datetime(2020, 8, 5, 19, 50, 15, tzinfo=tzutc()),
+ 'station_code': 'alki',
+ 'station_name': '',
+ 'updated_at': datetime.datetime(2021, 5, 10, 10, 1, 19, 15065, tzinfo=tzutc()),
+ 'url': 'https://squacapi.pnsn.org/v1.0/nslc/channels/777/',
+ 'user_id': '2'}]
 ```
 
 ### Get measurements from the database
@@ -89,36 +126,90 @@ T1 = datetime.datetime(2021, 5, 5, 0, 0, 0).replace(tzinfo=timezone('UTC'))
 T2 = datetime.datetime(2021, 5, 6, 0, 0, 0).replace(tzinfo=timezone('UTC'))
 metric_id = metric_map['hourly_mean']
 for SCNL in channel_map:
-    if ( 'ALKI' in SCNL ):
+    if ( 'ALKI.HNZ' in SCNL ):
         channel_id = channel_map[SCNL]
         measurements = squac_client.v1_0_measurement_measurements_list(metric=metric_id, channel=channel_id, starttime=T1, endtime=T2)
         print(measurements)
         for measurement in measurements:
-            print(SCNL, measurement.starttime, measurement.value)
+            print('SCNL, starttime, value: ',SCNL, measurement.starttime, measurement.value)
+print('LAST MEASUREMENT: ',measurement)
 ```
 ```
-ALKI.HNZ.UW.-- 2021-05-05 00:00:00+00:00 -8052.620478744429
-ALKI.HNZ.UW.-- 2021-05-05 01:00:00+00:00 -8038.201500393198
-ALKI.HNZ.UW.-- 2021-05-05 02:00:00+00:00 -8025.302139634486
-ALKI.HNZ.UW.-- 2021-05-05 03:00:00+00:00 -8015.824732216291
-ALKI.HNZ.UW.-- 2021-05-05 04:00:00+00:00 -8008.67494948066
-ALKI.HNZ.UW.-- 2021-05-05 05:00:00+00:00 -7996.802052950648
-ALKI.HNZ.UW.-- 2021-05-05 06:00:00+00:00 -7981.238208571021
-ALKI.HNZ.UW.-- 2021-05-05 07:00:00+00:00 -7982.982831052508
-ALKI.HNZ.UW.-- 2021-05-05 08:00:00+00:00 -7988.429545457698
-ALKI.HNZ.UW.-- 2021-05-05 09:00:00+00:00 -7998.945236619136
-ALKI.HNZ.UW.-- 2021-05-05 10:00:00+00:00 -8013.859587440414
-ALKI.HNZ.UW.-- 2021-05-05 11:00:00+00:00 -8031.319104701593
-ALKI.HNZ.UW.-- 2021-05-05 12:00:00+00:00 -8046.1992965433255
-ALKI.HNZ.UW.-- 2021-05-05 13:00:00+00:00 -8062.899260898932
-ALKI.HNZ.UW.-- 2021-05-05 14:00:00+00:00 -8085.732994364857
-ALKI.HNZ.UW.-- 2021-05-05 15:00:00+00:00 -8102.885438641019
-ALKI.HNZ.UW.-- 2021-05-05 16:00:00+00:00 -8114.799750627938
-ALKI.HNZ.UW.-- 2021-05-05 17:00:00+00:00 -8117.516571869222
-ALKI.HNZ.UW.-- 2021-05-05 18:00:00+00:00 -8112.275245453953
-ALKI.HNZ.UW.-- 2021-05-05 19:00:00+00:00 -8109.202730610213
-ALKI.HNZ.UW.-- 2021-05-05 20:00:00+00:00 -8102.458216310153
-ALKI.HNZ.UW.-- 2021-05-05 21:00:00+00:00 -8091.838130070138
-ALKI.HNZ.UW.-- 2021-05-05 22:00:00+00:00 -8071.972390157709
-ALKI.HNZ.UW.-- 2021-05-05 23:00:00+00:00 -8050.53769221274
+SCNL, starttime, value:  ALKI.HNZ.UW.-- 2021-05-05 00:00:00+00:00 -8052.620478744429
+SCNL, starttime, value:  ALKI.HNZ.UW.-- 2021-05-05 01:00:00+00:00 -8038.201500393198
+SCNL, starttime, value:  ALKI.HNZ.UW.-- 2021-05-05 02:00:00+00:00 -8025.302139634486
+SCNL, starttime, value:  ALKI.HNZ.UW.-- 2021-05-05 03:00:00+00:00 -8015.824732216291
+SCNL, starttime, value:  ALKI.HNZ.UW.-- 2021-05-05 04:00:00+00:00 -8008.67494948066
+SCNL, starttime, value:  ALKI.HNZ.UW.-- 2021-05-05 05:00:00+00:00 -7996.802052950648
+SCNL, starttime, value:  ALKI.HNZ.UW.-- 2021-05-05 06:00:00+00:00 -7981.238208571021
+SCNL, starttime, value:  ALKI.HNZ.UW.-- 2021-05-05 07:00:00+00:00 -7982.982831052508
+SCNL, starttime, value:  ALKI.HNZ.UW.-- 2021-05-05 08:00:00+00:00 -7988.429545457698
+SCNL, starttime, value:  ALKI.HNZ.UW.-- 2021-05-05 09:00:00+00:00 -7998.945236619136
+SCNL, starttime, value:  ALKI.HNZ.UW.-- 2021-05-05 10:00:00+00:00 -8013.859587440414
+SCNL, starttime, value:  ALKI.HNZ.UW.-- 2021-05-05 11:00:00+00:00 -8031.319104701593
+SCNL, starttime, value:  ALKI.HNZ.UW.-- 2021-05-05 12:00:00+00:00 -8046.1992965433255
+SCNL, starttime, value:  ALKI.HNZ.UW.-- 2021-05-05 13:00:00+00:00 -8062.899260898932
+SCNL, starttime, value:  ALKI.HNZ.UW.-- 2021-05-05 14:00:00+00:00 -8085.732994364857
+SCNL, starttime, value:  ALKI.HNZ.UW.-- 2021-05-05 15:00:00+00:00 -8102.885438641019
+SCNL, starttime, value:  ALKI.HNZ.UW.-- 2021-05-05 16:00:00+00:00 -8114.799750627938
+SCNL, starttime, value:  ALKI.HNZ.UW.-- 2021-05-05 17:00:00+00:00 -8117.516571869222
+SCNL, starttime, value:  ALKI.HNZ.UW.-- 2021-05-05 18:00:00+00:00 -8112.275245453953
+SCNL, starttime, value:  ALKI.HNZ.UW.-- 2021-05-05 19:00:00+00:00 -8109.202730610213
+SCNL, starttime, value:  ALKI.HNZ.UW.-- 2021-05-05 20:00:00+00:00 -8102.458216310153
+SCNL, starttime, value:  ALKI.HNZ.UW.-- 2021-05-05 21:00:00+00:00 -8091.838130070138
+SCNL, starttime, value:  ALKI.HNZ.UW.-- 2021-05-05 22:00:00+00:00 -8071.972390157709
+SCNL, starttime, value:  ALKI.HNZ.UW.-- 2021-05-05 23:00:00+00:00 -8050.53769221274
+LAST MEASUREMENT:  {'channel': 777,
+ 'created_at': datetime.datetime(2021, 5, 6, 1, 37, 23, 739173, tzinfo=tzutc()),
+ 'endtime': datetime.datetime(2021, 5, 6, 0, 0, tzinfo=tzutc()),
+ 'id': 637009565,
+ 'metric': 84,
+ 'starttime': datetime.datetime(2021, 5, 5, 23, 0, tzinfo=tzutc()),
+ 'user_id': '5',
+ 'value': -8050.53769221274}
+```
+
+### Put measurements into the database
+Note, the actions in this example will be "create or overwrite" depending on whether a value exists for the given metric_id, channel_id and starttime.  chunk is the internal post size of the list.  If your list is longer than chunk (optional parameter), then it will automagically split up your list.  The default chunk=100 is usually fine, but feel free to explore if your perform_bulk_create are prohibitively slow.
+```
+metric_id = 124
+channel_id = 777
+my_value = 90
+T0 = datetime.datetime(2021, 5, 5, 0, 0, 0).replace(tzinfo=timezone('UTC'))
+measurements = []
+for i in range(0,3):
+    T1 = T0 + datetime.timedelta(0,(i*3600))
+    T2 = T0 + datetime.timedelta(0,(i+1)*3600)
+    my_value = my_value + 1
+    measurement = WriteOnlyMeasurementSerializer(metric=metric_id, channel=channel_id, value=my_value, starttime = T1, endtime = T1 )
+    measurements.append(measurement)
+
+response, errors = perform_bulk_create(measurements, squac_client, chunk=500)
+print("RESPONSE: ",response)
+print("ERRORS: ",errors)
+```
+```
+RESPONSE:  [{'channel': 777,
+ 'created_at': datetime.datetime(2021, 5, 10, 19, 57, 35, 678238, tzinfo=tzutc()),
+ 'endtime': datetime.datetime(2021, 5, 5, 0, 0, tzinfo=tzutc()),
+ 'id': 669930555,
+ 'metric': 124,
+ 'starttime': datetime.datetime(2021, 5, 5, 0, 0, tzinfo=tzutc()),
+ 'user_id': '5',
+ 'value': 91.0}, {'channel': 777,
+ 'created_at': datetime.datetime(2021, 5, 10, 19, 57, 35, 748250, tzinfo=tzutc()),
+ 'endtime': datetime.datetime(2021, 5, 5, 1, 0, tzinfo=tzutc()),
+ 'id': 669930556,
+ 'metric': 124,
+ 'starttime': datetime.datetime(2021, 5, 5, 1, 0, tzinfo=tzutc()),
+ 'user_id': '5',
+ 'value': 92.0}, {'channel': 777,
+ 'created_at': datetime.datetime(2021, 5, 10, 19, 57, 35, 833526, tzinfo=tzutc()),
+ 'endtime': datetime.datetime(2021, 5, 5, 2, 0, tzinfo=tzutc()),
+ 'id': 669930557,
+ 'metric': 124,
+ 'starttime': datetime.datetime(2021, 5, 5, 2, 0, tzinfo=tzutc()),
+ 'user_id': '5',
+ 'value': 93.0}]
+ERRORS:  []
 ```
