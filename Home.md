@@ -1,16 +1,25 @@
 squacapi_client is the python client used to read from/write to the squac database.
 
-### Requirements
+[Requirements](#Requirements)\
+[Installation](#Installation)\
+[Import modules & initialize client](#Importing_modules)\
+[Metrics](#Metrics)\
+[Channels](#Channels)\
+[Chanel Groups](#Chanel_groups)\
+[Get measurements from the database](#Get_measurements)\
+[Put measurements in the database](#Put_measurements)
+
+### <a id="Requirements"></a> Requirements
 
 Python 2.7 and 3.4+
 
-### Installation via pip
+### <a id="Installation"></a> Installation via pip
 
 ```sh
 pip install git+https://github.com/pnsn/squacapi_client.git@v1.1
 ```
 
-### Import modules & initialize client
+### <a id="Importing_modules"></a> Import modules & initialize client
 ```py
 #!/usr/bin/env python
 
@@ -37,7 +46,7 @@ squac_client = get_client(USER, PASSWORD, HOST)
 
 ```
 
-### Metrics
+### <a id="Metrics"></a>Metrics
 ```
 # Example: retrieve all metrics
 metrics = squac_client.v1_0_measurement_metrics_list()
@@ -64,7 +73,7 @@ print(metrics)
  'user_id': '5'}]
 ```
 
-### Channels
+### <a id="Channels"></a>Channels
 ```
 # Example: retrieve all channels.  Note can take up to 30s.
 channels = squac_client.v1_0_nslc_channels_list()
@@ -119,7 +128,42 @@ print(channels)
  'user_id': '2'}]
 ```
 
-### Get measurements from the database
+### <a id="Chanel_groups"></a>Updating existing Channel Groups
+```
+# Example: updating one of your existing channel groups
+groups = squac_client.v1_0_nslc_groups_list()
+for group in groups:
+    if ( group.name == "Seattle HNZ" ):
+        print("OLD GROUP: ",group)
+        group_name = group.name
+        group_channels = group.channels
+        group_id = group.id
+        group_org_id = group.organization
+        group_description = group.description
+        group_share_org = group.share_org
+        group_share_all = group.share_all
+
+channels = squac_client.v1_0_nslc_channels_list()
+channel_map = make_channel_map(channels)
+stations_to_add = [ 'ALKI', 'HOOD' ]
+channels_to_add = [ 'ENZ', 'HNZ' ]
+stations_to_remove = [ 'RNAV' ]
+for SCNL in channel_map:
+    station = SCNL.split('.')[0]
+    chan = SCNL.split('.')[1]
+    if ( station in stations_to_add and chan in channels_to_add and channel_map[SCNL] not in group_channels ):
+        group_channels.append(channel_map[SCNL]) 
+    if ( station in stations_to_remove and channel_map[SCNL] in group_channels ):
+        group_channels.remove(channel_map[SCNL])
+
+upated_group_data = WriteOnlyGroupSerializer(name=group_name,description=group_description,channels=group_channels,organization=group_org_id,share_org=group.share_org,share_all=group.share_all)
+print("NEW GROUP: ",upated_group_data)
+ 
+response = squac_client.v1_0_nslc_groups_update(group_id, upated_group_data)
+print("RESPONSE :",response)
+```
+
+### <a id="Get_measurements"></a>Get measurements from the database
 ```
 from pytz import timezone
 T1 = datetime.datetime(2021, 5, 5, 0, 0, 0).replace(tzinfo=timezone('UTC'))
@@ -169,7 +213,7 @@ LAST MEASUREMENT:  {'channel': 777,
  'value': -8050.53769221274}
 ```
 
-### Put measurements into the database
+### <a id="Put_measurements"></a>Put measurements in the database
 Note, the actions in this example will be "create or overwrite" depending on whether a value exists for the given metric_id, channel_id and starttime.  chunk is the internal post size of the list.  If your list is longer than chunk (optional parameter), then it will automagically split up your list.  The default chunk=100 is usually fine, but feel free to explore if your perform_bulk_create are prohibitively slow.
 ```
 metric_id = 124
