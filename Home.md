@@ -14,7 +14,7 @@ squacapi_client is the python client used to read from/write to the squac databa
 Python 2.7 and 3.4+
 
 ### <a id="Installation"></a> Installation via pip
-
+Note: use v1.1 for now, but v2 is almost ready as of 2021.5.10
 ```sh
 pip install git+https://github.com/pnsn/squacapi_client.git@v1.1
 ```
@@ -41,7 +41,7 @@ except KeyError:
     sys.exit("Requires ENV vars SQUACAPI_USER, SQUACAPI_PASSWD")
 
 # Initiate the client.  Note: v1.1 requires HOST, v2 (not ready yet) does not.
-HOST = 'http:https://squacapi.pnsn.org'
+HOST = 'https://squacapi.pnsn.org'
 squac_client = get_client(USER, PASSWORD, HOST)
 
 ```
@@ -214,7 +214,7 @@ LAST MEASUREMENT:  {'channel': 777,
 ```
 
 ### <a id="Put_measurements"></a>Put measurements in the database
-Note, the actions in this example will be "create or overwrite" depending on whether a value exists for the given metric_id, channel_id and starttime.  chunk is the internal post size of the list.  If your list is longer than chunk (optional parameter), then it will automagically split up your list.  The default chunk=100 is usually fine, but feel free to explore if your perform_bulk_create are prohibitively slow.
+Note, the actions in this example will be "create or overwrite" depending on whether a value exists for the given metric_id, channel_id and starttime.  chunk is the internal post size of the list.  If your list is longer than chunk (optional parameter), then it will automagically split up your list for you when POSTing.  The default chunk=100 measurements is usually fine, but feel free to explore if your perform_bulk_create are huge and prohibitively slow.
 ```
 metric_id = 124
 channel_id = 777
