@@ -29,6 +29,8 @@ import os
 try:
     from squacapi_client.models.write_only_measurement_serializer \
     import WriteOnlyMeasurementSerializer
+    from squacapi_client.models.write_only_group_serializer \
+    import WriteOnlyGroupSerializer
     from squacapi_client.pnsn_utilities \
     import get_client, make_channel_map, make_metric_map, perform_bulk_create
 except Exception as e:
@@ -51,7 +53,8 @@ squac_client = get_client(USER, PASSWORD, HOST)
 # Example: retrieve all metrics
 metrics = squac_client.v1_0_measurement_metrics_list()
 
-# Get dictionary of metric_name to metric_id, e.g. {'hourly_min': 82, 'acc_spikes_gt_.34': 90...
+# Get dictionary of metric_name to metric_id
+#   e.g. {'hourly_min': 82, 'acc_spikes_gt_.34': 90...
 metric_map = make_metric_map(metrics)
 
 # Example: Using params to filter
@@ -78,14 +81,18 @@ print(metrics)
 # Example: retrieve all channels.  Note can take up to 30s.
 channels = squac_client.v1_0_nslc_channels_list()
 
-# Get dictionary of SCNL to channel_id, e.g. {'5473.HNE.NP.to': 7599, 'CFS.HNE.CI.01': 16189...
+# Get dictionary of SCNL to channel_id
+#   e.g. {'5473.HNE.NP.to': 7599, 'CFS.HNE.CI.01': 16189...
 channel_map = make_channel_map(channels)
 
 # Example: Using params to filter and chan_search to get all ?NZ channels
-# all_params = ['network', 'channel', 'chan_search', 'station', 'location', 'startafter', 'startbefore', 'endafter', 'endbefore', 'lat_min', 'lat_max', 'lon_min', 'lon_max']
+# all_params = ['network', 'channel', 'chan_search', 'station', 'location',
+#               'startafter', 'startbefore', 'endafter', 'endbefore', 
+#               'lat_min', 'lat_max', 'lon_min', 'lon_max']
 import datetime
 T1 = datetime.datetime(2021, 5, 5, 0, 0, 0)
-channels = squac_client.v1_0_nslc_channels_list(network='uw',station='alki,hood',chan_search='.nz',endafter=T1,lat_min=45.0,lat_max=48.0)
+channels = squac_client.v1_0_nslc_channels_list(network='uw', station='alki,hood', \ 
+           chan_search='.nz', endafter=T1, lat_min=45.0, lat_max=48.0)
 print(channels)
 ```
 ```
@@ -151,16 +158,20 @@ stations_to_remove = [ 'RNAV' ]
 for SCNL in channel_map:
     station = SCNL.split('.')[0]
     chan = SCNL.split('.')[1]
-    if ( station in stations_to_add and chan in channels_to_add and channel_map[SCNL] not in group_channels ):
+    if ( station in stations_to_add and chan in channels_to_add and \
+         channel_map[SCNL] not in group_channels ):
         group_channels.append(channel_map[SCNL]) 
     if ( station in stations_to_remove and channel_map[SCNL] in group_channels ):
         group_channels.remove(channel_map[SCNL])
 
-upated_group_data = WriteOnlyGroupSerializer(name=group_name,description=group_description,channels=group_channels,organization=group_org_id,share_org=group.share_org,share_all=group.share_all)
-print("NEW GROUP: ",upated_group_data)
+upated_group_data = WriteOnlyGroupSerializer(name=group_name, \ 
+                    description=group_description, channels=group_channels, \
+                    organization=group_org_id, share_org=group.share_org, \
+                    share_all=group.share_all)
+print("NEW GROUP: ", upated_group_data)
  
 response = squac_client.v1_0_nslc_groups_update(group_id, upated_group_data)
-print("RESPONSE :",response)
+print("RESPONSE :", response)
 ```
 
 ### <a id="Get_measurements"></a>Get measurements from the database
@@ -172,10 +183,13 @@ metric_id = metric_map['hourly_mean']
 for SCNL in channel_map:
     if ( 'ALKI.HNZ' in SCNL ):
         channel_id = channel_map[SCNL]
-        measurements = squac_client.v1_0_measurement_measurements_list(metric=metric_id, channel=channel_id, starttime=T1, endtime=T2)
+        measurements = squac_client.v1_0_measurement_measurements_list( \
+                       metric=metric_id, channel=channel_id, starttime=T1, \
+                       endtime=T2)
         print(measurements)
         for measurement in measurements:
-            print('SCNL, starttime, value: ',SCNL, measurement.starttime, measurement.value)
+            print('SCNL, starttime, value: ',SCNL, measurement.starttime, \
+                  measurement.value)
 print('LAST MEASUREMENT: ',measurement)
 ```
 ```
@@ -225,12 +239,13 @@ for i in range(0,3):
     T1 = T0 + datetime.timedelta(0,(i*3600))
     T2 = T0 + datetime.timedelta(0,(i+1)*3600)
     my_value = my_value + 1
-    measurement = WriteOnlyMeasurementSerializer(metric=metric_id, channel=channel_id, value=my_value, starttime = T1, endtime = T1 )
+    measurement = WriteOnlyMeasurementSerializer(metric=metric_id, \
+                  channel=channel_id, value=my_value, starttime=T1, endtime=T1)
     measurements.append(measurement)
 
 response, errors = perform_bulk_create(measurements, squac_client, chunk=500)
-print("RESPONSE: ",response)
-print("ERRORS: ",errors)
+print("RESPONSE: ", response)
+print("ERRORS: ", errors)
 ```
 ```
 RESPONSE:  [{'channel': 777,
