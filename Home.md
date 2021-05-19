@@ -1,10 +1,6 @@
-__SQUAC__ Seismic Quality Assessment Console is built from:
+c
 
-[__squac__](https://github.com/pnsn/squac/wiki) the shiny graphical user interface (GUI) with dashboards and alarms.  
-[__squacapi__](squacapi.pnsn.org) an API for interacting with the backend database of billions of measurements from dozens of metrics on thousands of channels.  
-[__squacapi_client__](https://github.com/pnsn/squacapi_client/wiki) the user friendly python client that makes reading from/writing to the squac database easy.  Great for data mining.
-
-# squacapi_client
+# squacapi_client  ([squacapi.pnsn.org](https://squacapi.pnsn.org))
 
 [Requirements](#Requirements)\
 [Installation](#Installation)\
