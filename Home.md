@@ -1,4 +1,4 @@
-squacapi_client is the python client used to read from/write to the squac database.
+The squacapi_client is the python client used to read from/write to the [squacapi](https://github.com/pnsn/squacapi/wiki) database with billions of measurements from dozens of metrics.  [squac](https://github.com/pnsn/squac/wiki) is the user interface with dashboards.
 
 [Requirements](#Requirements)\
 [Installation](#Installation)\
@@ -6,8 +6,8 @@ squacapi_client is the python client used to read from/write to the squac databa
 [Metrics](#Metrics)\
 [Channels](#Channels)\
 [Chanel Groups](#Chanel_groups)\
-[Get measurements from the database](#Get_measurements)\
-[Put measurements in the database](#Put_measurements)
+[GET measurements from the database](#GET_measurements)\
+[POST measurements in the database](#POST_measurements)
 
 ### <a id="Requirements"></a> Requirements
 
@@ -138,8 +138,8 @@ print(channels)
 ### <a id="Chanel_groups"></a>Updating existing Channel Groups
 ```
 # Example: updating one of your existing channel groups
-groups = squac_client.v1_0_nslc_groups_list()
-for group in groups:
+all_groups = squac_client.v1_0_nslc_groups_list()
+for group in all_groups:
     if ( group.name == "Seattle HNZ" ):
         print("OLD GROUP: ",group)
         group_name = group.name
@@ -174,7 +174,7 @@ response = squac_client.v1_0_nslc_groups_update(group_id, upated_group_data)
 print("RESPONSE :", response)
 ```
 
-### <a id="Get_measurements"></a>Get measurements from the database
+### <a id="GET_measurements"></a>GET measurements from the database
 ```
 from pytz import timezone
 T1 = datetime.datetime(2021, 5, 5, 0, 0, 0).replace(tzinfo=timezone('UTC'))
@@ -186,7 +186,6 @@ for SCNL in channel_map:
         measurements = squac_client.v1_0_measurement_measurements_list( \
                        metric=metric_id, channel=channel_id, starttime=T1, \
                        endtime=T2)
-        print(measurements)
         for measurement in measurements:
             print('SCNL, starttime, value: ',SCNL, measurement.starttime, \
                   measurement.value)
@@ -227,7 +226,7 @@ LAST MEASUREMENT:  {'channel': 777,
  'value': -8050.53769221274}
 ```
 
-### <a id="Put_measurements"></a>Put measurements in the database
+### <a id="POST_measurements"></a>POST measurements in the database
 Note, the actions in this example will be "create or overwrite" depending on whether a value exists for the given metric_id, channel_id and starttime.  chunk is the internal post size of the list.  If your list is longer than chunk (optional parameter), then it will automagically split up your list for you when POSTing.  The default chunk=100 measurements is usually fine, but feel free to explore if your perform_bulk_create are huge and prohibitively slow.
 ```
 metric_id = 124
