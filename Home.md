@@ -77,8 +77,9 @@ print(metrics)
 ```
 
 ### <a id="Channels"></a>Channels
+A handy daily updated mapping of SCNLs to channel_id is [here.](https://seismo.ess.washington.edu/ahutko/ShakeAlert_Chanfiles/squac_channel_map.txt)
 ```
-# Example: retrieve all channels.  Note can take up to 30s.
+# Example: retrieve all channels.  Note can take up to 10-30s depending on cache.
 channels = squac_client.v1_0_nslc_channels_list()
 
 # Get dictionary of SCNL to channel_id
