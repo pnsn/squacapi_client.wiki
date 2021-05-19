@@ -1,4 +1,9 @@
-The squacapi_client is the python client used to read from/write to the [squacapi](https://github.com/pnsn/squacapi/wiki) database with billions of measurements from dozens of metrics.  [squac](https://github.com/pnsn/squac/wiki) is the user interface with dashboards.
+SQUAC- Seismic Quality Assessment Console is really three parts:  
+[squacapi.pnsn.org](squacapi.pnsn.org) is an API for interacting with the backend database of billions of measurements from dozens of metrics on thousands of channels.  
+[squacapi_client](https://github.com/pnsn/squacapi_client/wiki) is the user friendly python client that makes talking to and data mining the metrics database with billions of measurements from dozens of metrics easy.  
+[squac](https://github.com/pnsn/squac/wiki) is the graphical user interface (GUI) with dashboards and alarms.
+
+# squacapi_client
 
 [Requirements](#Requirements)\
 [Installation](#Installation)\
