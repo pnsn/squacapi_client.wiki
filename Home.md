@@ -4,6 +4,8 @@ __SQUAC__ Seismic Quality Assessment Console is built from:
 [__squacapi__](https://github.com/pnsn/squacapi/wiki) an API for interacting with the backend database of billions of measurements from dozens of metrics on thousands of channels.  [squacapi.pnsn.org](https://squacapi.pnsn.org)    
 [__squacapi_client__](https://github.com/pnsn/squacapi_client/wiki) the user friendly python client that makes reading from/writing to the squac database easy.  Great for data mining.
 
+Request an account & questions: squac-help@uw.edu
+
 # squacapi_client
 
 [Requirements](#Requirements)\
