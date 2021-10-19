@@ -22,9 +22,9 @@ Request an account & questions: squac-help@uw.edu
 Python 2.7 and 3.4+
 
 ### <a id="Installation"></a> Installation via pip
-Note: use v1.1 for now, but v2 is almost ready as of 2021.5.10
+
 ```sh
-pip install git+https://github.com/pnsn/squacapi_client.git@v1.1
+pip install git+https://github.com/pnsn/squacapi_client.git@v2.0.1
 ```
 
 ### <a id="Importing_modules"></a> Import modules & initialize client
@@ -50,9 +50,9 @@ try:
 except KeyError:
     sys.exit("Requires ENV vars SQUACAPI_USER, SQUACAPI_PASSWD")
 
-# Initiate the client.  Note: v1.1 requires HOST, v2 (not ready yet) does not.
+# Initiate the client.
 HOST = 'https://squacapi.pnsn.org'
-squac_client = get_client(USER, PASSWORD, HOST)
+squac_client = get_client(USER, PASSWORD)
 
 ```
 
