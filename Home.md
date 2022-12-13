@@ -21,15 +21,23 @@ Request an account & questions: squac-help@uw.edu
 
 Python 2.7 and 3.4+
 
-### <a id="Installation"></a> Installation via pip
+### <a id="Installation"></a> Installation latest version via pip
+Latest version number can be seen here: https://github.com/pnsn/squacapi_client
 
+Install or update using pip; it is recommended to do this in a conda env.  Note ObsPy is not required, but installing it will make a fully functional environment for most seismologists with all of it's linked dependencies:
 ```sh
-pip install git+https://github.com/pnsn/squacapi_client.git@v2.0.1
+conda create -n SQUAC python=3.9 obspy
+conda activate SQUAC
+pip install git+https://github.com/pnsn/squacapi_client.git
+```
+Check your current version:
+```sh
+pip show squacapi_client
 ```
 
 ### <a id="Importing_modules"></a> Import modules & initialize client
 ```py
-#!/usr/bin/env python
+#!/path_to_your_conda_environments_python e.g.: /home/usr/miniconda3/envs/SQUAC/bin/python
 
 import os
 
@@ -59,14 +67,14 @@ squac_client = get_client(USER, PASSWORD)
 ### <a id="Metrics"></a>Metrics
 ```
 # Example: retrieve all metrics
-metrics = squac_client.v1_0_measurement_metrics_list()
+metrics = squac_client.api_measurement_metrics_list()
 
 # Get dictionary of metric_name to metric_id
 #   e.g. {'hourly_min': 82, 'acc_spikes_gt_.34': 90...
 metric_map = make_metric_map(metrics)
 
 # Example: Using params to filter
-metrics = squac_client.v1_0_measurement_metrics_list(name='hourly_min')
+metrics = squac_client.api_measurement_metrics_list(name='hourly_min')
 print(metrics)
 ```
 ```
@@ -88,7 +96,7 @@ print(metrics)
 A handy daily updated mapping of SCNLs to channel_id is [here.](https://seismo.ess.washington.edu/ahutko/ShakeAlert_Chanfiles/squac_channel_map.txt)
 ```
 # Example: retrieve all channels.  Note can take up to 10-30s depending on cache.
-channels = squac_client.v1_0_nslc_channels_list()
+channels = squac_client.api_nslc_channels_list()
 
 # Get dictionary of SCNL to channel_id
 #   e.g. {'5473.HNE.NP.to': 7599, 'CFS.HNE.CI.01': 16189...
@@ -100,7 +108,7 @@ channel_map = make_channel_map(channels)
 #               'lat_min', 'lat_max', 'lon_min', 'lon_max']
 import datetime
 T1 = datetime.datetime(2021, 5, 5, 0, 0, 0)
-channels = squac_client.v1_0_nslc_channels_list(network='uw', station='alki,hood', \ 
+channels = squac_client.api_nslc_channels_list(network='uw', station='alki,hood', \ 
            chan_search='.nz', endafter=T1, lat_min=45.0, lat_max=48.0)
 print(channels)
 ```
@@ -147,7 +155,7 @@ print(channels)
 ### <a id="Chanel_groups"></a>Updating existing Channel Groups
 ```
 # Example: updating one of your existing channel groups
-all_groups = squac_client.v1_0_nslc_groups_list()
+all_groups = squac_client.api_nslc_groups_list()
 for group in all_groups:
     if ( group.name == "Seattle HNZ" ):
         print("OLD GROUP: ",group)
@@ -159,7 +167,7 @@ for group in all_groups:
         group_share_org = group.share_org
         group_share_all = group.share_all
 
-channels = squac_client.v1_0_nslc_channels_list()
+channels = squac_client.api_nslc_channels_list()
 channel_map = make_channel_map(channels)
 stations_to_add = [ 'ALKI', 'HOOD' ]
 channels_to_add = [ 'ENZ', 'HNZ' ]
@@ -179,7 +187,7 @@ upated_group_data = WriteOnlyGroupSerializer(name=group_name, \
                     share_all=group.share_all)
 print("NEW GROUP: ", upated_group_data)
  
-response = squac_client.v1_0_nslc_groups_update(group_id, upated_group_data)
+response = squac_client.api_nslc_groups_update(group_id, upated_group_data)
 print("RESPONSE :", response)
 ```
 
@@ -192,7 +200,7 @@ metric_id = metric_map['hourly_mean']
 for SCNL in channel_map:
     if ( 'ALKI.HNZ' in SCNL ):
         channel_id = channel_map[SCNL]
-        measurements = squac_client.v1_0_measurement_measurements_list( \
+        measurements = squac_client.api_measurement_measurements_list( \
                        metric=metric_id, channel=channel_id, starttime=T1, \
                        endtime=T2)
         for measurement in measurements:
