@@ -108,7 +108,7 @@ channel_map = make_channel_map(channels)
 #               'lat_min', 'lat_max', 'lon_min', 'lon_max']
 import datetime
 T1 = datetime.datetime(2021, 5, 5, 0, 0, 0)
-channels = squac_client.api_nslc_channels_list(network='uw', station='alki,hood', \ 
+channels = squac_client.api_nslc_channels_list(network='uw', station='alki,hood', \
            chan_search='.nz', endafter=T1, lat_min=45.0, lat_max=48.0)
 print(channels)
 ```
