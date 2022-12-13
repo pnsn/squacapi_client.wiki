@@ -24,9 +24,9 @@ Python 2.7 and 3.4+
 ### <a id="Installation"></a> Installation latest version via pip
 Latest version number can be seen here: https://github.com/pnsn/squacapi_client
 
-Install or update using pip; it is recommended to do this in a conda env.  Note ObsPy is not required, but installing it will make a fully functional environment for most seismologists with all of it's linked dependencies:
+Install or update using pip; it is recommended to do this in a conda env.  Note ObsPy & pytz are not required, but installing them will make a fully functional environment for most seismologists with all of their linked dependencies:
 ```sh
-conda create -n SQUAC python=3.9 obspy
+conda create -n SQUAC python=3.9 obspy pytz
 conda activate SQUAC
 pip install git+https://github.com/pnsn/squacapi_client.git
 ```
@@ -80,16 +80,16 @@ print(metrics)
 ```
 [{'code': 'hourly_min',
  'created_at': datetime.datetime(2020, 6, 9, 22, 7, 13, 651106, tzinfo=tzutc()),
- 'default_maxval': 1000000000.0,
- 'default_minval': -1000000000.0,
+ 'default_maxval': 25000.0,
+ 'default_minval': -25000.0,
  'description': 'Hourly minimum of raw data.',
  'id': 82,
  'name': 'hourly_min',
  'reference_url': 'https://github.com/pnsn/station_metrics/blob/master/station_metrics.md',
+ 'sample_rate': 3600,
  'unit': 'counts',
- 'updated_at': datetime.datetime(2020, 6, 9, 22, 7, 13, 651161, tzinfo=tzutc()),
- 'url': 'https://squacapi.pnsn.org/v1.0/measurement/metrics/82/',
- 'user_id': '5'}]
+ 'updated_at': datetime.datetime(2022, 9, 13, 0, 2, 38, 471259, tzinfo=tzutc()),
+ 'user': 5}]
 ```
 
 ### <a id="Channels"></a>Channels
@@ -113,28 +113,12 @@ channels = squac_client.api_nslc_channels_list(network='uw', station='alki,hood'
 print(channels)
 ```
 ```
-[{'class_name': 'channel',
- 'code': 'enz',
- 'created_at': datetime.datetime(2019, 10, 10, 20, 28, 7, 164189, tzinfo=tzutc()),
- 'description': None,
- 'elev': 1512.0,
- 'endtime': datetime.datetime(2599, 12, 31, 23, 59, 59, tzinfo=tzutc()),
- 'id': 1626,
- 'lat': 45.322262,
- 'loc': '--',
- 'lon': -121.650932,
- 'name': 'Mt Hood Meadows, OR CREST BB SMO',
- 'network': 'uw',
- 'sample_rate': 100.0,
- 'starttime': datetime.datetime(2018, 9, 18, 0, 0, tzinfo=tzutc()),
- 'station_code': 'hood',
- 'station_name': '',
- 'updated_at': datetime.datetime(2021, 5, 10, 10, 1, 25, 402039, tzinfo=tzutc()),
- 'url': 'https://squacapi.pnsn.org/v1.0/nslc/channels/1626/',
- 'user_id': '2'}, {'class_name': 'channel',
+[{'azimuth': 0.0,
+ 'class_name': 'channel',
  'code': 'hnz',
  'created_at': datetime.datetime(2019, 10, 10, 20, 27, 52, 303509, tzinfo=tzutc()),
  'description': None,
+ 'dip': -90.0,
  'elev': 1.0,
  'endtime': datetime.datetime(2599, 12, 31, 23, 59, 59, tzinfo=tzutc()),
  'id': 777,
@@ -143,13 +127,33 @@ print(channels)
  'lon': -122.4176,
  'name': 'Alki Wastewater Plant, Seattle, WA, USA',
  'network': 'uw',
+ 'nslc': 'uw.alki.--.hnz',
  'sample_rate': 200.0,
- 'starttime': datetime.datetime(2020, 8, 5, 19, 50, 15, tzinfo=tzutc()),
+ 'starttime': datetime.datetime(2017, 5, 2, 0, 0, tzinfo=tzutc()),
  'station_code': 'alki',
  'station_name': '',
- 'updated_at': datetime.datetime(2021, 5, 10, 10, 1, 19, 15065, tzinfo=tzutc()),
- 'url': 'https://squacapi.pnsn.org/v1.0/nslc/channels/777/',
- 'user_id': '2'}]
+ 'updated_at': datetime.datetime(2022, 12, 12, 10, 3, 8, 395912, tzinfo=tzutc()),
+ 'user': 2}, {'azimuth': 0.0,
+ 'class_name': 'channel',
+ 'code': 'enz',
+ 'created_at': datetime.datetime(2019, 10, 10, 20, 28, 7, 164189, tzinfo=tzutc()),
+ 'description': None,
+ 'dip': -90.0,
+ 'elev': 1512.0,
+ 'endtime': datetime.datetime(2599, 12, 31, 23, 59, 59, tzinfo=tzutc()),
+ 'id': 1626,
+ 'lat': 45.322262,
+ 'loc': '--',
+ 'lon': -121.650932,
+ 'name': 'Mt Hood Meadows, OR CREST BB SMO',
+ 'network': 'uw',
+ 'nslc': 'uw.hood.--.enz',
+ 'sample_rate': 100.0,
+ 'starttime': datetime.datetime(2018, 9, 18, 0, 0, tzinfo=tzutc()),
+ 'station_code': 'hood',
+ 'station_name': '',
+ 'updated_at': datetime.datetime(2022, 12, 12, 10, 3, 14, 859192, tzinfo=tzutc()),
+ 'user': 2}]
 ```
 
 ### <a id="Chanel_groups"></a>Updating existing Channel Groups
@@ -194,8 +198,8 @@ print("RESPONSE :", response)
 ### <a id="GET_measurements"></a>GET measurements from the database
 ```
 from pytz import timezone
-T1 = datetime.datetime(2021, 5, 5, 0, 0, 0).replace(tzinfo=timezone('UTC'))
-T2 = datetime.datetime(2021, 5, 6, 0, 0, 0).replace(tzinfo=timezone('UTC'))
+T1 = datetime.datetime(2022, 12, 5, 0, 0, 0).replace(tzinfo=timezone('UTC'))
+T2 = datetime.datetime(2022, 12, 6, 0, 0, 0).replace(tzinfo=timezone('UTC'))
 metric_id = metric_map['hourly_mean']
 for SCNL in channel_map:
     if ( 'ALKI.HNZ' in SCNL ):
