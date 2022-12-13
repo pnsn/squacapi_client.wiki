@@ -248,7 +248,9 @@ LAST MEASUREMENT:  {'channel': 777,
 ```
 
 ### <a id="POST_measurements"></a>POST measurements in the database
-Note, the actions in this example will be "create or overwrite" depending on whether a value exists for the given metric_id, channel_id and starttime.  chunk is the internal post size of the list.  If your list is longer than chunk (optional parameter), then it will automagically split up your list for you when POSTing.  The default chunk=100 measurements is usually fine, but feel free to explore if your perform_bulk_create are huge and prohibitively slow.
+Notes:
+-the actions in this example will be "create or overwrite" depending on whether a value exists for the given metric_id, channel_id and starttime.  chunk is the internal post size of the list.  If your list is longer than chunk (optional parameter), then it will automagically split up your list for you when POSTing.  The default chunk=100 measurements is usually fine, but feel free to explore if your perform_bulk_create are huge and prohibitively slow.
+-numbers uploaded as floats must be 64-bit.  By default, python floats are 64-bit, however some libraries use 32-bit floats.
 ```
 metric_id = 124
 channel_id = 777
