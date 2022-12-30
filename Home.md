@@ -205,7 +205,7 @@ for SCNL in channel_map:
     if ( 'ALKI.HNZ' in SCNL ):
         channel_id = channel_map[SCNL]
         measurements = squac_client.api_measurement_measurements_list( \
-                       metric=metric_id, channel=channel_id, starttime=T1, \
+                       metric=[metric_id], channel=[channel_id], starttime=T1, \
                        endtime=T2)
         for measurement in measurements:
             print('SCNL, starttime, value: ',SCNL, measurement.starttime, \
