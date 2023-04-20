@@ -1,3 +1,5 @@
+[SSA 2023 oral presentation slidedeck](https://seismo.ess.washington.edu/ahutko/SSA_2023_Ulberg_SQUAC.pptx)
+
 __SQUAC__ Seismic Quality Assessment Console is built from:
 
 [__squac__](https://github.com/pnsn/squac/wiki) the web app (GUI) with dashboards and alarms.  [squac.pnsn.org](https://squac.pnsn.org)  
