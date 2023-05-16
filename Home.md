@@ -12,6 +12,7 @@ Request an account & questions: squac-help@uw.edu
 
 [Requirements](#Requirements)\
 [Installation](#Installation)\
+[Note](#Note)\
 [Import modules & initialize client](#Importing_modules)\
 [Metrics](#Metrics)\
 [Channels](#Channels)\
@@ -36,6 +37,9 @@ Check your current version:
 ```sh
 pip show squacapi_client
 ```
+
+### <a id="Note"></a> Note on seeing updates on webpage
+Note: when updating with the squacapi_client, in order to see results in squac, open up squac in a new tab, i.e. a simple refresh might not show updates due to caching.
 
 ### <a id="Importing_modules"></a> Import modules & initialize client
 ```py
