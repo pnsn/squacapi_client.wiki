@@ -80,8 +80,9 @@ metrics = squac_client.api_measurement_metrics_list()
 metric_map = make_metric_map(metrics)
 
 # Example: Using params to filter
-metrics = squac_client.api_measurement_metrics_list(name='hourly_min')
-print(metrics)
+my_metric = squac_client.api_measurement_metrics_list(name='hourly_min')
+print(my_metric)
+print(my_metric[0].sample_rate, type(my_metric[0].sample_rate))
 ```
 ```
 [{'code': 'hourly_min',
@@ -98,6 +99,28 @@ print(metrics)
  'user': 5}]
 ```
 
+Create a metric (POST at bottom of page): http://squacapi.pnsn.org/api/measurement/metrics/
+
+Or with squacapi_client:
+```
+# Create a metric:
+# https://github.com/pnsn/squacapi_client/blob/main/docs/WriteOnlyMetricSerializer.md
+from squacapi_client.models.write_only_measurement_serializer \
+    import WriteOnlyMeasurementSerializer
+name = 'hourly_min'
+code = 'hourly_min'
+description = 'Hourly minimum of raw data.' # optional
+unit = 'counts'
+default_minval = -25000. # optional
+default_maxval = 25000. # optional
+reference_url = 'https://github.com/pnsn/station_metrics/blob/master/station_metrics.md'
+sample_rate = 3600  # optional
+newmetric= WriteOnlyMetricSerializer(name=name, code=code, description=description,
+    unit=unit, default_minval= default_minval, default_maxval= default_maxval, 
+    reference_url=reference_url, sample_rate=sample_rate)
+response = squac_client.v1_0_measurement_metrics_create(newmetric)
+
+```
 ### <a id="Channels"></a>Channels
 A handy daily updated mapping of SCNLs to channel_id is [here.](https://seismo.ess.washington.edu/ahutko/ShakeAlert_Chanfiles/squac_channel_map.txt)
 ```
