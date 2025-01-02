@@ -323,3 +323,47 @@ RESPONSE:  [{'channel': 777,
  'value': 93.0}]
 ERRORS:  []
 ```
+
+### Finding the Latest Breach
+
+The **`find_latest_breach`** function (in [find_latest_breach.py](https://github.com/pnsn/squacapi_client/blob/main/find_latest_breach.py)) can be used to locate the most recent time a given SNCL (Station.Network.Channel.Location) crossed a threshold value. The function queries SQUAC data at multiple time granularities—**hour**, **day**, **week**, and **month**—to efficiently narrow down the breach timestamp.
+
+- **File Location**: `find_latest_breach.py`
+- **Function**: `find_latest_breach(sncl, T1, T2, metric_id, user_threshold_dict, channel_map, verbosity, breach_mode)`
+
+#### Key Features
+
+1. **Hierarchical Search**  
+   The function first checks **hourly** data near `T2` (end of search window). If no breach is found there, it looks at **daily** data for the last 7 days, then **weekly** data for up to 6 weeks, and finally **monthly**. This approach speeds up searches for most recent breaches.
+
+2. **Partial-Block Handling for Weekly Archives**  
+   Because SQUAC weekly archives may start before `T1`, the function can query from `(T1 - 7 days)` to avoid missing a weekly block that crosses `T1`.
+
+3. **Above or Below Threshold** (`breach_mode`)  
+   - Default is `"above"`, meaning a breach is `value > threshold`.
+   - If `breach_mode="below"`, the function uses `measurement.min` (if available) to detect `value < threshold`.
+
+4. **Custom Thresholds**  
+   - By default, if `metric_id` is **85** (hourly range) or **101** (5s power), the function applies hard-coded thresholds.  
+   - You can pass your own thresholds for other metrics or override the defaults by providing `user_threshold_dict`.
+
+5. **Latest Breach Returned**  
+   The function always returns the **latest** time of breach within `[T1, T2]`, or `(None, None)` if no breach was found.
+
+<br>
+Calling the function:
+
+```
+from find_latest_breach import find_latest_breach
+import datetime
+import logging
+
+sncl = "UW.ALLI.--.HNN"
+T1 = datetime.now(timezone.utc) - timedelta(days=180)
+T2 = datetime.now(timezone.utc)
+metric_id = 85  # hourly range in counts
+override_thresh_dict =  {'HN':5000}
+
+breach_time, breach_value = find_latest_breach(sncl, T1, T2, metric_id, override_thresh_dict, verbosity=logging.DEBUG, breach_mode='above')
+#breach_time, breach_value = find_latest_breach(sncl, T1, T2, metric_id)  # also valid if metric_id = 85 or 101 which have internal default thresholds 
+```
