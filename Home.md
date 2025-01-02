@@ -325,7 +325,7 @@ RESPONSE:  [{'channel': 777,
 ERRORS:  []
 ```
 
-### <a id="Finding the Latest Breach"></a>Finding the Latest Breach
+### <a id="Finding_the_Latest_Breach"></a>Finding the Latest Breach
 
 The **`find_latest_breach`** function (in [find_latest_breach.py](https://github.com/pnsn/squacapi_client/blob/main/find_latest_breach.py)) can be used to locate the most recent time a given SNCL (Station.Network.Channel.Location) crossed a threshold value. The function queries SQUAC data at multiple time granularities—**hour**, **day**, **week**, and **month**—to efficiently narrow down the breach timestamp.
 
