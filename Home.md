@@ -327,10 +327,10 @@ ERRORS:  []
 
 ### <a id="Finding_the_Latest_Breach"></a>Finding the Latest Breach
 
-The **`find_latest_breach`** function (in [find_latest_breach.py](https://github.com/pnsn/squacapi_client/blob/main/find_latest_breach.py)) can be used to locate the most recent time a given SNCL (Station.Network.Channel.Location) crossed a threshold value. The function queries SQUAC data at multiple time granularities—**hour**, **day**, **week**, and **month**—to efficiently narrow down the breach timestamp.
+The **`find_latest_breach`** function (in [find_latest_breach.py](https://github.com/pnsn/squacapi_client/blob/main/find_latest_breach.py)) can be used to locate the most recent time a given NSCL (Network.Station.Channel.Location) crossed a threshold value. The function queries SQUAC data at multiple time granularities—**hour**, **day**, **week**, and **month**—to efficiently narrow down the breach timestamp.
 
 - **File Location**: `find_latest_breach.py`
-- **Function**: `find_latest_breach(sncl, T1, T2, metric_id, user_threshold_dict, channel_map, verbosity, breach_mode)`
+- **Function**: `find_latest_breach(nscl, T1, T2, metric_id, user_threshold_dict, channel_map, verbosity, breach_mode)`
 
 #### Key Features
 
@@ -359,12 +359,12 @@ from find_latest_breach import find_latest_breach
 import datetime
 import logging
 
-sncl = "UW.ALLI.--.HNN"
+nscl = "UW.ALLI.--.HNN"
 T1 = datetime.now(timezone.utc) - timedelta(days=180)
 T2 = datetime.now(timezone.utc)
 metric_id = 85  # hourly range in counts
 override_thresh_dict =  {'HN':5000}
 
-breach_time, breach_value = find_latest_breach(sncl, T1, T2, metric_id, override_thresh_dict, verbosity=logging.DEBUG, breach_mode='above')
-#breach_time, breach_value = find_latest_breach(sncl, T1, T2, metric_id)  # also valid if metric_id = 85 or 101 which have internal default thresholds 
+breach_time, breach_value = find_latest_breach(nscl, T1, T2, metric_id, override_thresh_dict, verbosity=logging.DEBUG, breach_mode='above')
+#breach_time, breach_value = find_latest_breach(nscl, T1, T2, metric_id)  # also valid if metric_id = 85 or 101 which have internal default thresholds 
 ```
